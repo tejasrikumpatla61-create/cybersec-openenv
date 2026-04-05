@@ -1,0 +1,10 @@
+# openenv.yaml
+# Configuration for cybersec-openenv
+name: cybersecurity_env
+entry_point: env:CyberSecurityEnv
+
+tasks:
+  - tasks.py
+
+grader:
+  path: grader.py

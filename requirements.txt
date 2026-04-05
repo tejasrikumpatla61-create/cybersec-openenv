@@ -1,0 +1,3 @@
+# requirements.txt
+# Add Python dependencies for cybersec-openenv here
+openenv-core
