@@ -3,14 +3,17 @@ import random
 
 class CyberSecurityEnv:
     def __init__(self):
+        self.max_steps = 10
         self.reset()
 
     def reset(self):
         self.state_data = {
             "password_strength": random.choice(["weak", "medium", "strong"]),
-            "failed_attempts": random.randint(0, 5),
+            "failed_attempts": random.randint(0, 3),
             "ip_risk": random.choice(["low", "high"]),
-            "attack_type": random.choice(["none", "brute_force", "phishing"])  # ✅ FIX
+            "attack_type": random.choice(["none", "brute_force", "phishing"]),
+            "blocked": False,
+            "breach": False
         }
         self.steps = 0
         self.total_reward = 0
@@ -22,39 +25,42 @@ class CyberSecurityEnv:
     def step(self, action):
         self.steps += 1
 
-        # 🔥 Simulate attack behavior
+        reward = 0
+
+        # 🔥 Simulate attack progression
         if self.state_data["attack_type"] == "brute_force":
-            self.state_data["failed_attempts"] += 2
+            self.state_data["failed_attempts"] += 1
 
         if self.state_data["failed_attempts"] > 3:
             self.state_data["ip_risk"] = "high"
 
-        reward = self.calculate_reward(action)
+        # 🔥 Actions impact
+        if action == "block_login":
+            if self.state_data["ip_risk"] == "high":
+                reward += 1.5
+                self.state_data["blocked"] = True
+            else:
+                reward -= 0.5
 
-        # Apply action effects
-        if action == "suggest_password":
-            self.state_data["password_strength"] = "strong"
+        elif action == "suggest_password":
+            if self.state_data["password_strength"] == "weak":
+                reward += 1
+                self.state_data["password_strength"] = "strong"
+            else:
+                reward -= 0.2
 
-        self.state_data["failed_attempts"] += 1
+        elif action == "allow_login":
+            if self.state_data["ip_risk"] == "low":
+                reward += 0.5
+            else:
+                reward -= 1
+                self.state_data["breach"] = True
+
+        # small penalty to encourage efficiency
+        reward -= 0.05
+
         self.total_reward += reward
 
-        done = self.steps >= 10
+        done = self.steps >= self.max_steps
 
         return self.state(), reward, done, {}
-
-    def calculate_reward(self, action):
-        reward = 0
-
-        if self.state_data["ip_risk"] == "high" and action == "block_login":
-            reward += 1
-
-        elif self.state_data["password_strength"] == "weak" and action == "suggest_password":
-            reward += 0.7
-
-        elif action == "allow_login" and self.state_data["ip_risk"] == "low":
-            reward += 0.5
-
-        else:
-            reward -= 0.5
-
-        return reward

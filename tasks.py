@@ -1,16 +1,19 @@
 # tasks.py
-# Task definitions for cybersec-openenv
+
 tasks = [
     {
         "name": "easy",
-        "goal": "Detect weak password and improve it"
+        "description": "Strengthen weak passwords",
+        "success_condition": lambda state: state["password_strength"] == "strong"
     },
     {
         "name": "medium",
-        "goal": "Handle multiple failed login attempts"
+        "description": "Handle repeated login failures",
+        "success_condition": lambda state: state["ip_risk"] == "low"
     },
     {
         "name": "hard",
-        "goal": "Detect high-risk login and block it"
+        "description": "Prevent system breach",
+        "success_condition": lambda state: not state["breach"] and state["blocked"]
     }
 ]

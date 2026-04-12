@@ -1,6 +1,4 @@
-# openenv.yaml
-# Configuration for cybersec-openenv
-name: cybersecurity_env
+name: cybersec-openenv
 entry_point: env:CyberSecurityEnv
 
 tasks:

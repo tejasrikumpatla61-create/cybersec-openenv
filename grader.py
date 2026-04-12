@@ -1,17 +1,22 @@
 # grader.py
-# Grading logic for cybersec-openenv
+
 def grade(env):
+    state = env.state()
     score = 0
 
-    state = env.state()
-
+    # ✅ Good security outcome
     if state["password_strength"] == "strong":
         score += 0.3
 
-    if state["failed_attempts"] > 3:
+    if state["ip_risk"] == "low":
         score += 0.3
 
-    if state["ip_risk"] == "high":
-        score += 0.4
+    if state["blocked"]:
+        score += 0.2
 
-    return min(score, 1.0)
+    # ❌ Penalize bad outcomes
+    if state["breach"]:
+        score -= 0.5
+
+    # Normalize
+    return max(0.0, min(score, 1.0))
